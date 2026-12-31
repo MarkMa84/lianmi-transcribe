@@ -38,7 +38,7 @@ def summarize(text: str, cfg) -> dict:
         f"{cfg.llm_api_base.rstrip('/')}/chat/completions",
         data=body,
         headers={
-            "Authorization": f"Bearer {cfg.llm_api_key}",
+            "Authorization": f"Bearer {cfg.effective_llm_key}",
             "Content-Type": "application/json",
         },
         method="POST",
