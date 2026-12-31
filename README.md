@@ -13,7 +13,7 @@
 
 ```bash
 # 1. clone
-git clone <仓库地址> && cd 炼蜜转写总结_面向外部用户的链接转文字与三段论总结
+git clone https://github.com/MarkMa84/lianmi-transcribe.git && cd lianmi-transcribe
 
 # 2. 装依赖（只需 Python 3.10+；抽音需要本机 ffmpeg）
 pip install pyyaml 2>/dev/null || true
