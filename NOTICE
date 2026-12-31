@@ -1,0 +1,18 @@
+炼蜜转写总结 / Lianmi Transcribe & Summarize
+Copyright 2026 MarkMa84
+
+This repository depends on the following third-party services and tools
+(registered/installed separately by the user; nothing is bundled):
+
+- DeepSeek API (https://platform.deepseek.com) — commercial API, user-supplied key
+- Cloudflare Workers AI (https://www.cloudflare.com) — cloud service, user account (route A)
+- ffmpeg — LGPL 2.1+ / GPL 2+, system-level tool for audio extraction
+- PyYAML — MIT License
+
+Route C (local deployment) options, all installed separately by the user:
+- whisper.cpp — MIT License
+- Vosk (small-cn model) — Apache License 2.0
+- sherpa-onnx + SenseVoice-small — Apache License 2.0 (model per upstream card)
+- Fun-ASR-Nano — see upstream model card
+
+See each upstream project for its license terms.
