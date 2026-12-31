@@ -25,8 +25,6 @@ curl -s https://api.deepseek.com/v1/tools/search \
   -d '{"query":"test"}' | head -c 200
 ```
 
-如果这个接口暂时不可用，先检查 DeepSeek 账号权限和网络；不要编造搜索结果。
-
 ## 2. 选 ASR 路线（问用户一句）
 
 | 路线 | 适合谁 | 要注册/准备什么 | 音频去向 |

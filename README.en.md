@@ -1,41 +1,39 @@
 # 炼蜜转写总结
 
-**Lianmi Transcribe & Summarize** · Turn links, audio/video, images, PDFs/Office files, or plain text into a three-part report with source-checked facts.
+**Lianmi Transcribe & Summarize** · Turn links, audio/video, images, PDFs/Office files, or text into a three-part report with source-checked facts.
 
-Give it a Douyin link, an article URL, a local audio/video file, an image/document, or a block of text. It extracts the text (or transcribes the audio), produces a report with **content skeleton / core viewpoints / fact list**, then checks each fact through search. Facts with results are marked [verified] and linked to sources; facts that cannot be checked are marked [unverified].
+Give it a Douyin link, an article URL, a local file, or a passage of text. It extracts the text (or transcribes the audio), then builds a **content skeleton / core viewpoints / fact list** report and checks each fact through search, with source links where results are found.
 
 > Chinese: [README.md](README.md) ｜ Agent setup steps: [AGENT.md](AGENT.md)
 
 ## Who it's for
 
-- **People who need to get through long content quickly**: video, podcasts, articles and PDFs in, a scannable three-part report out.
-- **People who care about sources**: every fact has its own verification status; the report never presents "not found" as "confirmed".
-- **People who can bring their own keys**: you can sign up for DeepSeek (plus Cloudflare for route A), edit `config.yaml`, and run a command; or let an agent follow `AGENT.md` to set it up.
-- Not intended for zero-configuration setups or human-grade fact-checking.
+- **People who need to get through long content quickly**: video, podcasts, articles, and PDFs in, a scannable report out.
+- **People who care about sources**: every fact has its own verification status and source links.
+- **People who can bring their own keys**: you can sign up for DeepSeek (plus Cloudflare for route A), edit `config.yaml`, and run a command.
 
 ## Features
 
 - **Many input types**: Douyin links, article URLs, local audio/video, images, PDF/Word/PPT, and plain text.
-- **Three-part report**: content skeleton / core viewpoints / fact list; the report also keeps the transcript and any missing-key or fallback notes.
-- **Three transcription routes**: free cloud (Cloudflare) / paid cloud (DeepSeek) / local deployment (whisper.cpp, Vosk, sherpa-onnx).
-- **Fact-by-fact checking**: calls DeepSeek's search API and lists matching sources under each fact; no result or no search key means [unverified].
-- **Missing keys are disclosed**: no keys are embedded; sections that can degrade do so and are labeled, never filled with invented content.
-- **Agent setup guide**: `AGENT.md` covers applying for keys, choosing a route, setting up the environment, and verifying the installation.
+- **Three-part report**: content skeleton / core viewpoints / fact list; the transcript is kept too.
+- **Three transcription routes**: free cloud (Cloudflare) / paid cloud (DeepSeek) / local (whisper.cpp, Vosk, sherpa-onnx).
+- **Fact-by-fact checking**: calls DeepSeek's search API and attaches source links.
+- **Bring your own keys**: no keys are embedded; see the config and routes below.
+- **Agent-guided setup**: `AGENT.md` provides setup steps for your agent.
 
 ## Requirements
 
-- Python 3.10+; the core uses only the standard library, so no `pip install` is required.
-- `ffmpeg`: needed for video input, audio extraction, and splitting very long audio.
-- A DeepSeek API key: used for summarization (LLM), OCR, route B transcription, and search verification.
-- Optional: a Cloudflare account (route A); RapidOCR (local OCR); local ASR tools and models (route C).
+- Python 3.10+; the core uses only the standard library, so no `pip install` is needed.
+- `ffmpeg` for video input, audio extraction, and splitting long audio.
+- A DeepSeek API key; route A also needs a Cloudflare account.
 
 ## Choosing an ASR route
 
 | Route | Who it's for | Cost | Where audio goes |
 |-------|--------------|------|------------------|
-| A Free cloud (Cloudflare) | You prefer not to pay per use and can sign up for Cloudflare | Free quota is subject to Cloudflare's current terms; on overflow or failure it automatically falls back to DeepSeek | Cloudflare; DeepSeek on fallback |
-| B DeepSeek cloud | You don't want to sign up elsewhere | Pay per use; see DeepSeek's current pricing | DeepSeek |
-| C Local deployment | You want audio to stay on your machine as much as possible | Local compute; no API fee when local transcription succeeds, A/B rates apply on fallback | Stays local when local transcription succeeds; on local failure the current code falls back to A/B if keys are configured |
+| A Free cloud (Cloudflare) | You prefer not to pay per use and can sign up for Cloudflare | Free quota per Cloudflare's current terms; overflow falls back to DeepSeek | Cloudflare; DeepSeek on fallback |
+| B DeepSeek cloud | You don't want to sign up elsewhere | Pay per use at DeepSeek's current pricing | DeepSeek |
+| C Local deployment | You want audio to stay on your machine as much as possible | Local compute, no API fee | Stays local when it succeeds; falls back to the cloud on failure |
 
 ## Quick start
 
@@ -47,10 +45,9 @@ git clone https://gitee.com/markma84/lianmi-transcribe.git && cd lianmi-transcri
 cp config.example.yaml config.yaml
 
 # 3. Edit config.yaml:
-#    - deepseek.api_key: your DeepSeek key
-#    - search.api_key: the same DeepSeek key (the search key is read separately in this version; or export DEEPSEEK_API_KEY)
-#    - llm.api_key: optional; falls back to the DeepSeek key above
-#    - for route A, also fill cloudflare.account_id / api_token
+#    Put the same DeepSeek key in deepseek.api_key and search.api_key (or export DEEPSEEK_API_KEY)
+#    llm.api_key is optional; it falls back to the DeepSeek key
+#    For route A, also fill cloudflare.account_id / api_token
 
 # 4. Run
 python3 lianmi.py "https://example.com/article" -o report.md
@@ -70,39 +67,30 @@ python3 lianmi.py [-h] [-o OUTPUT] [-c CONFIG] input
 
 ## Configuration
 
-See `config.example.yaml`. All keys are user-supplied; the repository contains none.
+See `config.example.yaml`. All keys are user-supplied.
 
-- `llm`: OpenAI-compatible endpoint for the three-part summary; defaults to DeepSeek `deepseek-chat`. If `llm.api_key` is empty, `deepseek.api_key` (or the environment variable) is used.
-- `deepseek.api_key`: DeepSeek key; used for route B ASR, OCR, and as a fallback for the LLM key.
-- `search.api_key`: DeepSeek search key for fact-checking; read separately in this version. If missing, all facts are marked [unverified]. Setting `DEEPSEEK_API_KEY` provides both the DeepSeek and search keys.
-- `asr.route`: `A` (Cloudflare → DeepSeek fallback) / `B` (DeepSeek) / `C` (local).
-- `cloudflare`: `account_id` + `api_token`, used only by route A.
-- `ocr.engine`: `deepseek` (default) or `rapidocr` (optional local dependency).
+| Key | Purpose |
+|-----|---------|
+| `llm` | OpenAI-compatible endpoint for the three-part summary; defaults to DeepSeek `deepseek-chat` |
+| `deepseek.api_key` | DeepSeek key; used for route B ASR, OCR, and as an LLM fallback |
+| `search.api_key` | DeepSeek search key for fact-checking; can be the same DeepSeek key |
+| `asr.route` | `A` / `B` / `C` |
+| `cloudflare` | `account_id` + `api_token`; route A only |
+| `ocr.engine` | `deepseek` (default) or `rapidocr` (requires a local install) |
 
 ## Layout
 
-- `lianmi.py` — command-line entry point.
-- `lianmi/input_layer.py` — input classification (URL / file / plain text).
-- `lianmi/extract_layer.py` — web text extraction, audio extraction, OCR.
-- `lianmi/transcribe_layer.py` — the three ASR routes and local/cloud fallbacks.
-- `lianmi/summary_layer.py` — content skeleton, core viewpoints, fact list.
-- `lianmi/verify_layer.py` — fact-by-fact search verification.
-- `lianmi/report_layer.py` — Markdown report output.
-- `lianmi/douyin.py` — Douyin share-page parsing and video download.
-- `lianmi/config.py` — config loading and startup self-check.
-- `AGENT.md` — setup guide for the user's agent.
-- `scripts/scan_release.py` — pre-release scan script.
-- `config.example.yaml` — config template.
+- `lianmi.py` — command-line entry point
+- `lianmi/` — extraction, transcription, summary, verification, reporting, input detection, config
+- `AGENT.md` — agent setup guide
+- `config.example.yaml` — config template
+- `scripts/scan_release.py` — pre-release scan
 
 ## Boundaries
 
-- **"Verified" is not a human endorsement**: it only means the search API returned a result and a source was attached; the report footer also says the content was not reviewed by a person. Missing search key, failed search, or no result means [unverified].
-- **Missing keys degrade different stages**: without an LLM key, the three-part summary is not generated; without a search key, every fact is marked unverified. If the transcription or OCR route needed by the input is entirely unavailable, the program exits with an error rather than producing a fake report.
-- **Short-video parsing covers only Douyin share pages**: it depends on the `_ROUTER_DATA` page structure; a platform redesign or filtered video can break it. Download the video and pass a local file instead. Other short-video platforms are not guaranteed.
-- **Web text extraction strips HTML**: pages behind a login, rendered by JavaScript, or protected by anti-bot measures may not yield usable text and may leave some navigation/footer text.
-- **Privacy boundary of local route C**: audio stays local only when local ASR succeeds; on local failure the current code tries A/B if keys are configured. For strict offline operation, remove the cloud keys or adjust the fallback behavior.
-- **Transcription and OCR have model limits**: dialects, noise, overlapping speech, and low-resolution images affect results. Prepare a working local model and environment before choosing route C.
-- Routes A/B send audio to the corresponding cloud service; quotas, prices, and API behavior are subject to each provider's current terms.
+- Douyin link parsing depends on the platform's page structure; a redesign or filtered video can break it. Download the video and pass a local file instead.
+- Transcription and OCR accuracy depend on audio quality, accents, and image clarity.
+- Routes A/B send audio to the corresponding cloud service; route C stays local when it succeeds and may fall back to the cloud on failure.
 
 ---
 
