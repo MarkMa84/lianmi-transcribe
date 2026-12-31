@@ -2,3 +2,4 @@ config.yaml
 report.md
 __pycache__/
 *.pyc
+.ruff_cache/
