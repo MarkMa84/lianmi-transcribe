@@ -1,16 +1,17 @@
 # 炼蜜转写总结 · 配置文件
 #
 # 所有 key 一律用户自备，程序绝不内置任何 key。
-# 推荐 DeepSeek 官方一把 key 通所有 tool 接口（搜索/ASR/OCR/Fetch），省得注册多家。
+# DeepSeek 官方 key 可用于 LLM（llm 段留空时回退）、ASR 路线 B、OCR。
+# 事实核实搜索单独读取 search.api_key；可用同一把 DeepSeek key，或设置 DEEPSEEK_API_KEY。
 # 缺哪把 key 就跳过依赖它的那一段，并在报告里明说「缺 X key，未生成/未核实」。
 
-# LLM（三段论总结用；OpenAI 兼容接口）
+# LLM（三段论总结用；OpenAI 兼容接口；api_key 留空时沿用 deepseek.api_key）
 llm:
   api_base: https://api.deepseek.com
   api_key: ""
   model: deepseek-chat
 
-# DeepSeek 官方 API（搜索 / ASR / OCR 同一把 key）
+# DeepSeek 官方 API（ASR 路线 B / OCR；也可作为 LLM 回退 key）
 deepseek:
   api_key: ""
 
@@ -24,7 +25,7 @@ cloudflare:
   account_id: ""
   api_token: ""
 
-# 事实核实用搜索 API（缺这把则报告事实段标「未核实」）
+# 事实核实用搜索 key（当前版本单独读取；可填与 deepseek.api_key 相同的 key，否则事实标「未核实」）
 search:
   api_key: ""
 
