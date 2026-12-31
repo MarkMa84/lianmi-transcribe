@@ -35,8 +35,13 @@ class Config:
     def effective_deepseek_key(self) -> str:
         return self.deepseek_api_key or self.search_api_key
 
+    @property
+    def effective_llm_key(self) -> str:
+        # R5：DeepSeek 一把 key 通所有——llm key 没填时用 DeepSeek key 兜底
+        return self.llm_api_key or self.effective_deepseek_key
+
     def has_llm(self) -> bool:
-        return bool(self.llm_api_key)
+        return bool(self.effective_llm_key)
 
     def has_deepseek(self) -> bool:
         return bool(self.effective_deepseek_key)
