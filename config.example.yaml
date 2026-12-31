@@ -15,7 +15,7 @@ deepseek:
   api_key: ""
 
 # ASR 路线：A=免费云 Cloudflare→DeepSeek 兜底 / B=付费云 DeepSeek / C=本地部署
-# 三路线说明、成本参考、C 路线硬件参考表见 docs/AGENT_SETUP.md（agent 可读引导）
+# 三路线说明、成本参考、C 路线硬件参考表见 AGENT.md（agent 可读引导）
 asr:
   route: A
 
